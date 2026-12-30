@@ -4,6 +4,8 @@ TAG="${VSCODE_TAG:?set VSCODE_TAG}"
 VERSION="$(cat VERSION)"
 git clone --depth 1 --branch "$TAG" https://github.com/microsoft/vscode.git vscode
 git clone --depth 1 https://github.com/DarthSandD/DarrenCode.git android-src
+# Internal version stays Code-OSS version (extensions engines ^1.96+;
+# 0.0.x made them incompatible, welcome never loaded, black window).
 node -e '
 const fs=require("fs");
 const p=JSON.parse(fs.readFileSync("vscode/product.json","utf8"));
@@ -15,10 +17,6 @@ fs.writeFileSync("vscode/product.json",JSON.stringify(p,null,"\t")+"\n");
 const pkg=JSON.parse(fs.readFileSync("vscode/package.json","utf8"));
 pkg.name="darrencode"; pkg.version=process.argv[1];
 fs.writeFileSync("vscode/package.json",JSON.stringify(pkg,null,"  ")+"\n");
-# Internal version must stay the Code-OSS version: extensions declare
-# engines ^1.96+, so a 0.0.x app version makes every extension
-# incompatible and the welcome/dashboard never loads (black window).
-# DarrenCode release version lives in VERSION / artifact names.
 ' "$TAG"
 for e in styx-router styx-harness styx-skills styx-stack superhive; do
   test -f "android-src/extensions/$e/package.json" || { echo "missing extension $e"; exit 1; }
