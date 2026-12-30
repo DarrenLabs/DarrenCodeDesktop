@@ -10,5 +10,19 @@
     "resourceUrlTemplate": "https://open-vsx.org/vscode/unpkg/{publisher}/{name}/{version}/{path}"
   },
   "enableTelemetry": false,
-  "builtInExtensions": []
+  "builtInExtensions": [],
+  "version": "0.0.1",
+  "darwinBundleIdentifier": "com.darrenlabs.darrencode",
+  "linuxDesktopName": "com.darrenlabs.DarrenCode",
+  "linuxIconName": "darrencode",
+  "win32DirName": "DarrenCode",
+  "win32NameVersion": "DarrenCode",
+  "win32RegValueName": "DarrenCode",
+  "win32AppUserModelId": "DarrenLabs.DarrenCode",
+  "win32ShellNameShort": "D&arrenCode",
+  "reportIssueUrl": "https://github.com/DarthSandD/DarrenCodeDesktop/issues/new",
+  "sharedDataFolderName": ".darrencode-shared",
+  "serverApplicationName": "darrencode-server",
+  "serverDataFolderName": ".darrencode-server",
+  "tunnelApplicationName": "darrencode-tunnel"
 }

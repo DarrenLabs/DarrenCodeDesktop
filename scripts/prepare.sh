@@ -1,8 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Phase 1 scaffold: clone Code - OSS at a pinned tag, lay DarrenCode identity over it.
-# Usage: VSCODE_TAG=1.141.2 ./scripts/prepare.sh
-TAG="${VSCODE_TAG:?set VSCODE_TAG to a microsoft/vscode release tag}"
+TAG="${VSCODE_TAG:?set VSCODE_TAG}"
+VERSION="$(cat VERSION)"
 git clone --depth 1 --branch "$TAG" https://github.com/microsoft/vscode.git vscode
-cp product.json vscode/product.json
-echo "Prepared vscode@$TAG with DarrenCode product.json. Next: copy shared extensions, then gulp build per platform."
+git clone --depth 1 https://github.com/DarthSandD/DarrenCode.git android-src
+node -e '
+const fs=require("fs");
+const p=JSON.parse(fs.readFileSync("vscode/product.json","utf8"));
+const o=JSON.parse(fs.readFileSync("product.json","utf8"));
+Object.assign(p,o);
+delete p.defaultChatAgent; delete p.builtInExtensionsEnabledWithAutoUpdates; delete p.voiceWsUrl;
+p.version=process.argv[1];
+fs.writeFileSync("vscode/product.json",JSON.stringify(p,null,"\t")+"\n");
+const pkg=JSON.parse(fs.readFileSync("vscode/package.json","utf8"));
+pkg.name="darrencode"; pkg.version=process.argv[1];
+fs.writeFileSync("vscode/package.json",JSON.stringify(pkg,null,"  ")+"\n");
+' "$VERSION"
+for e in styx-router styx-harness styx-skills styx-stack superhive; do
+  test -f "android-src/extensions/$e/package.json" || { echo "missing extension $e"; exit 1; }
+  cp -R "android-src/extensions/$e" "vscode/extensions/$e"
+done
+mkdir -p vscode/resources/darrencode-seed
+cp seed/claude-settings.template.json vscode/resources/darrencode-seed/
+echo "Prepared DarrenCode $VERSION on Code-OSS $TAG with 5 Styx extensions"

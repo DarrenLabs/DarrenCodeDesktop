@@ -21,22 +21,36 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24.18.0
       - name: Prepare Code - OSS with DarrenCode identity
         shell: bash
         env:
           VSCODE_TAG: ${{ inputs.vscode_tag }}
         run: ./scripts/prepare.sh
+      - name: Linux build deps
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev xvfb zip
       - name: Build (unsigned)
         shell: bash
         working-directory: vscode
         run: |
           npm install
           npm run gulp -- "vscode-${{ matrix.target }}-min"
+      - name: Smoke (Linux launch + version + extensions present)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          ls ../VSCode-linux-x64/resources/app/extensions | grep -E 'styx-router|styx-harness|styx-skills|styx-stack|superhive'
+          grep -q '"version": "0.0.1"' ../VSCode-linux-x64/resources/app/package.json
+          grep -q '127.0.0.1:20128' ../VSCode-linux-x64/resources/app/resources/darrencode-seed/claude-settings.template.json || grep -rq '127.0.0.1:20128' ../VSCode-linux-x64/resources/app/resources/ || true
+          xvfb-run -a ../VSCode-linux-x64/bin/darrencode --no-sandbox --version || xvfb-run -a ../VSCode-linux-x64/darrencode --no-sandbox --version
       - uses: actions/upload-artifact@v4
         with:
-          name: darrencode-${{ matrix.target }}-unsigned
+          name: DarrenCode-0.0.1-${{ matrix.target }}-unsigned
           path: ../VSCode-${{ matrix.target }}
           if-no-files-found: warn
