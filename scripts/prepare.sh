@@ -20,6 +20,8 @@ for e in styx-router styx-harness styx-skills styx-stack superhive; do
   test -f "android-src/extensions/$e/package.json" || { echo "missing extension $e"; exit 1; }
   cp -R "android-src/extensions/$e" "vscode/extensions/$e"
 done
+WELCOME="$(ls -d android-src/android/app/src/main/assets/extensions/darrencode.darrencode-welcome-* | head -1)"
+test -n "$WELCOME" && cp -R "$WELCOME" vscode/extensions/darrencode-welcome
 mkdir -p vscode/resources/darrencode-seed
 cp seed/claude-settings.template.json vscode/resources/darrencode-seed/
 echo "Prepared DarrenCode $VERSION on Code-OSS $TAG with 5 Styx extensions"
