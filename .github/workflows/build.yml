@@ -45,8 +45,6 @@ jobs:
         working-directory: vscode
         run: |
           npm install
-          npm run gulp -- compile
-          npm run gulp -- compile-extensions-build
           npm run gulp -- "vscode-${{ matrix.target }}-min"
       - name: Smoke (Linux launch + version + extensions present)
         if: runner.os == 'Linux'
