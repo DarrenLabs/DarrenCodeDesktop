@@ -26,8 +26,7 @@ Most editors treat AI as a plugin you bolt on later. DarrenCode starts the other
 
 ## Install on Windows
 
-1. Download the Windows build from the latest release.
-2. Unzip it anywhere and run `DarrenCode.exe`.
+1. Download `DarrenCode-0.0.1-windows-x64-setup.exe` from the latest release and run it. It installs per-user, adds Start menu and desktop shortcuts, and uninstalls cleanly from Windows Settings. A portable zip is there too if you would rather unzip and run.
 3. Windows may show a SmartScreen warning because this early build is unsigned. Choose **More info**, then **Run anyway**.
 4. Open StyxRouter from the activity bar, add a provider, then pick your model. Claude Code is ready when the test call passes.
 

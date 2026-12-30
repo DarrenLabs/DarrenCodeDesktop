@@ -1,0 +1,59 @@
+name: DarrenCode Windows installer (Inno Setup)
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version to package (existing zip asset)
+        required: true
+        default: "0.0.1"
+permissions:
+  contents: write
+jobs:
+  installer:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download portable zip from release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v${{ inputs.version }}" --pattern "DarrenCode-${{ inputs.version }}-windows-x64.zip" --dir incoming
+          Expand-Archive "incoming\DarrenCode-${{ inputs.version }}-windows-x64.zip" -DestinationPath incoming\unpacked
+          $exe = Get-ChildItem incoming\unpacked -Recurse -Filter DarrenCode.exe | Select-Object -First 1
+          if (-not $exe) { throw "DarrenCode.exe not in zip" }
+          "APP_ROOT=$($exe.DirectoryName)" | Out-File $env:GITHUB_ENV -Append
+          Write-Host "App root: $($exe.DirectoryName)"
+      - name: Compile Inno Setup installer
+        shell: pwsh
+        run: .\scripts\build-installer.ps1 -SourceDir $env:APP_ROOT -Version "${{ inputs.version }}" -OutputDir dist
+      - name: Smoke install, shortcuts, uninstall
+        shell: pwsh
+        run: |
+          $setup = "dist\DarrenCode-${{ inputs.version }}-windows-x64-setup.exe"
+          $dir = "$env:RUNNER_TEMP\DarrenCodeSmoke"
+          $p = Start-Process $setup -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "silent install exit $($p.ExitCode)" }
+          if (-not (Test-Path "$dir\DarrenCode.exe")) { throw "installed exe missing" }
+          $unins = Get-ChildItem $dir -Filter "unins*.exe" | Select-Object -First 1
+          if (-not $unins) { throw "uninstaller missing" }
+          $desktop = [Environment]::GetFolderPath("Desktop")
+          $start = Join-Path ([Environment]::GetFolderPath("Programs")) "DarrenCode\DarrenCode.lnk"
+          if (-not (Test-Path (Join-Path $desktop "DarrenCode.lnk"))) { throw "desktop shortcut missing" }
+          if (-not (Test-Path $start)) { throw "Start menu shortcut missing: $start" }
+          & "$dir\bin\darrencode.cmd" --version
+          $u = Start-Process $unins.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
+          if ($u.ExitCode -ne 0) { throw "silent uninstall exit $($u.ExitCode)" }
+          Start-Sleep -Seconds 3
+          if (Test-Path "$dir\DarrenCode.exe") { throw "exe remains after uninstall" }
+          Write-Host "Smoke OK: install, desktop + Start menu shortcuts, version, uninstall"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DarrenCode-${{ inputs.version }}-windows-x64-setup
+          path: dist/*.exe
+          if-no-files-found: error
+      - name: Upload installer to release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v${{ inputs.version }}" "dist\DarrenCode-${{ inputs.version }}-windows-x64-setup.exe" --clobber

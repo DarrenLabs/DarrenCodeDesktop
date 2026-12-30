@@ -65,8 +65,20 @@ jobs:
           BIN="$(find . -maxdepth 4 -name 'darrencode.cmd' | head -1)"
           echo "bin: $BIN"
           "$BIN" --version
+      - name: Package Windows zip + Inno Setup installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $app = Get-ChildItem .. -Directory -Filter "VSCode-win32-x64" | Select-Object -First 1
+          if (-not $app) { $app = Get-ChildItem . -Directory -Filter "VSCode-win32-x64" | Select-Object -First 1 }
+          if (-not $app) { throw "VSCode-win32-x64 output not found" }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path $app.FullName -DestinationPath "dist\DarrenCode-0.0.1-windows-x64.zip" -Force
+          .\scripts\build-installer.ps1 -SourceDir $app.FullName -Version "0.0.1" -OutputDir dist
       - uses: actions/upload-artifact@v4
         with:
           name: DarrenCode-0.0.1-${{ matrix.target }}-unsigned
-          path: ./*${{ matrix.target }}*
-          if-no-files-found: warn
+          path: |
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error
