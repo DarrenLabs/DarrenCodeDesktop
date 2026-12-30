@@ -27,7 +27,9 @@ jobs:
             @{n="normal"; a=@()},
             @{n="noext"; a=@("--disable-extensions")},
             @{n="nogpu"; a=@("--disable-gpu","--disable-software-rasterizer","--no-sandbox")},
-            @{n="inproc"; a=@("--in-process-gpu","--no-sandbox")}
+            @{n="inproc"; a=@("--in-process-gpu","--no-sandbox")},
+            @{n="skipsess"; a=@("--skip-sessions-welcome","--skip-welcome","--disable-gpu")},
+            @{n="folder"; a=@("--skip-sessions-welcome","C:\Windows")}
           )
           foreach($v in $variants){
             $ud="$env:RUNNER_TEMP\ud-$($v.n)"
