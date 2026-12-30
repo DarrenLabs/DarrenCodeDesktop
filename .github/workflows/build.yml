@@ -56,17 +56,17 @@ jobs:
         shell: bash
         run: |
           ls ..
-          APP="$(find .. -maxdepth 4 -type d -name extensions -path '*resources*' | head -1)"
+          APP="$(find . -maxdepth 5 -type d -name extensions -path '*resources*' | head -1)"
           echo "extensions dir: $APP"
           ls "$APP" | grep -E 'styx-router|styx-harness|darrencode-welcome'
           ROOT="$(dirname "$(dirname "$APP")")"
           grep -q '"version": "0.0.1"' "$ROOT/package.json"
           grep -q 'Dark Modern' "$APP/darrencode-welcome/package.json"
-          BIN="$(find .. -maxdepth 3 -name 'darrencode.cmd' | head -1)"
+          BIN="$(find . -maxdepth 4 -name 'darrencode.cmd' | head -1)"
           echo "bin: $BIN"
           "$BIN" --version
       - uses: actions/upload-artifact@v4
         with:
           name: DarrenCode-0.0.1-${{ matrix.target }}-unsigned
-          path: ../*${{ matrix.target }}*
+          path: ./*${{ matrix.target }}*
           if-no-files-found: warn
