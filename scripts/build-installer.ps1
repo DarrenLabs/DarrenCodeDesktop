@@ -20,6 +20,11 @@ if (-not $iscc) {
 }
 if (-not (Test-Path $iscc)) { throw "ISCC.exe not found after install attempt" }
 Write-Host "ISCC: $iscc"
+# Deep node_modules paths exceed MAX_PATH from the CI workspace; compile through a short junction
+$short = "C:\dc-app"
+if (Test-Path $short) { cmd /c rmdir $short | Out-Null }
+cmd /c mklink /J $short $SourceDir | Out-Null
+if (Test-Path (Join-Path $short "DarrenCode.exe")) { $SourceDir = $short; Write-Host "Source via junction: $short" }
 & $iscc "/DMyAppVersion=$Version" "/DSourceDir=$SourceDir" "/DOutputDir=$OutputDir" "installer\darrencode.iss"
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
 $exe = Join-Path $OutputDir "DarrenCode-$Version-windows-x64-setup.exe"
