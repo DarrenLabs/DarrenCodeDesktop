@@ -40,7 +40,7 @@ jobs:
             Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
             Get-Process | Where-Object {$_.ProcessName -like "*Darren*"} | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 3
-            if(Test-Path "$ud\logs"){ Get-ChildItem "$ud\logs" -Recurse -File | ForEach-Object { Write-Host "--- $($_.FullName)"; Get-Content $_.FullName -Tail 30 } }
+            if(Test-Path "$ud\logs"){ Copy-Item "$ud\logs" -Destination "logs-$($v.n)" -Recurse -Force; Get-ChildItem "$ud\logs" -Recurse -File | ForEach-Object { Write-Host "--- $($_.FullName)"; Get-Content $_.FullName -Tail 60 } }
             Get-Content "$($v.n).err.log" -Tail 30 -ErrorAction SilentlyContinue
           }
       - uses: actions/upload-artifact@v4
@@ -50,3 +50,4 @@ jobs:
           path: |
             *.png
             *.log
+            logs-*/**
