@@ -74,7 +74,7 @@ jobs:
           ROOT="$(dirname "$APP")"
           grep -q '"version": "${{ inputs.vscode_tag }}"' "$ROOT/package.json"
           grep -q 'Dark Modern' "$APP/darrencode-welcome/package.json" || true
-          BIN="$(find . -maxdepth 4 -name 'darrencode.cmd' | head -1)"
+          BIN="$(find . -maxdepth 4 -name '*.cmd' | head -1)"
           echo "bin: $BIN"
           "$BIN" --version
       - name: GUI launch screenshot (must not be black window)
