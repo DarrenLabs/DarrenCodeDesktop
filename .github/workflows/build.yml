@@ -28,6 +28,9 @@ jobs:
         env:
           VSCODE_TAG: ${{ inputs.vscode_tag }}
         run: ./scripts/prepare.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: vscode/.nvmrc
       - name: Linux build deps
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev xvfb zip
