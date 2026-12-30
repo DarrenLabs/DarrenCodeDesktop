@@ -1,6 +1,6 @@
 param(
   [Parameter(Mandatory=$true)][string]$SourceDir,
-  [string]$Version = "0.0.1",
+  [string]$Version = "0.0.2",
   [string]$OutputDir = "dist"
 )
 $ErrorActionPreference = "Stop"

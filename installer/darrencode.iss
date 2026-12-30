@@ -1,7 +1,7 @@
 ; DarrenCode Windows installer (Inno Setup 6)
-; Compile: ISCC /DMyAppVersion=0.0.1 /DSourceDir=<app root> /DOutputDir=<out> installer\darrencode.iss
+; Compile: ISCC /DMyAppVersion=0.0.2 /DSourceDir=<app root> /DOutputDir=<out> installer\darrencode.iss
 #ifndef MyAppVersion
-  #define MyAppVersion "0.0.1"
+  #define MyAppVersion "0.0.2"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\VSCode-win32-x64"

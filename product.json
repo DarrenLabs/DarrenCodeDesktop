@@ -11,7 +11,7 @@
   },
   "enableTelemetry": false,
   "builtInExtensions": [],
-  "version": "0.0.1",
+  "version": "0.0.2",
   "darwinBundleIdentifier": "com.darrenlabs.darrencode",
   "linuxDesktopName": "com.darrenlabs.DarrenCode",
   "linuxIconName": "darrencode",
