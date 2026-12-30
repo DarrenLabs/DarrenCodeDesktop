@@ -6,6 +6,7 @@ git clone --depth 1 --branch "$TAG" https://github.com/microsoft/vscode.git vsco
 git clone --depth 1 https://github.com/DarthSandD/DarrenCode.git android-src
 # Internal version stays Code-OSS version (extensions engines ^1.96+;
 # 0.0.x made them incompatible, welcome never loaded, black window).
+if [ "${SKIP_PRODUCT:-}" != "1" ]; then
 node -e '
 const fs=require("fs");
 const p=JSON.parse(fs.readFileSync("vscode/product.json","utf8"));
@@ -18,6 +19,7 @@ const pkg=JSON.parse(fs.readFileSync("vscode/package.json","utf8"));
 pkg.name="darrencode"; pkg.version=process.argv[1];
 fs.writeFileSync("vscode/package.json",JSON.stringify(pkg,null,"  ")+"\n");
 ' "$TAG"
+fi
 if [ "${SKIP_EXTENSIONS:-}" != "1" ]; then
 for e in styx-router styx-harness styx-skills styx-stack superhive; do
   test -f "android-src/extensions/$e/package.json" || { echo "missing extension $e"; exit 1; }
