@@ -28,8 +28,8 @@ test -n "$WELCOME" && cp -R "$WELCOME" vscode/extensions/darrencode-welcome
 sed -i 's/"workbench.startupEditor": "none"/"workbench.startupEditor": "welcomePage"/' vscode/extensions/darrencode-welcome/package.json
 grep -q '"workbench.startupEditor": "welcomePage"' vscode/extensions/darrencode-welcome/package.json
 # DarrenCode ships without Copilot; skip its packaging shim instead of failing
-node -e 'const fs=require("fs");let f="vscode/build/lib/copilot.ts";let s=fs.readFileSync(f,"utf8");s=s.replace(/throw new Error\(`\[prepareBuiltInCopilotRipgrepShim\][^`]*`\);/,"return;");fs.writeFileSync(f,s);'
-grep -q 'Copilot SDK directory not found' vscode/build/lib/copilot.ts && { echo "copilot shim patch failed"; exit 1; } || true
+test -f vscode/build/lib/copilot.ts && node -e 'const fs=require("fs");let f="vscode/build/lib/copilot.ts";let s=fs.readFileSync(f,"utf8");s=s.replace(/throw new Error\(`\[prepareBuiltInCopilotRipgrepShim\][^`]*`\);/,"return;");fs.writeFileSync(f,s);'
+if test -f vscode/build/lib/copilot.ts; then grep -q 'Copilot SDK directory not found' vscode/build/lib/copilot.ts && { echo "copilot shim patch failed"; exit 1; } || true; fi
 mkdir -p vscode/resources/darrencode-seed
 cp seed/claude-settings.template.json vscode/resources/darrencode-seed/
 echo "Prepared DarrenCode $VERSION on Code-OSS $TAG with 5 Styx extensions"
