@@ -42,7 +42,10 @@ jobs:
         working-directory: vscode
         run: |
           npm install
-          npm run gulp -- "vscode-${{ matrix.target }}-min"
+          npm run gulp -- compile-build
+          npm run gulp -- compile-extensions-build
+          npm run gulp -- minify-vscode
+          npm run gulp -- "vscode-${{ matrix.target }}-min-ci"
       - name: Smoke (Linux launch + version + extensions present)
         if: runner.os == 'Linux'
         shell: bash
@@ -84,7 +87,7 @@ jobs:
           New-Item -ItemType Directory -Force dist | Out-Null
           $bmp.Save("$PWD\dist\gui-launch.png")
           $dark=0; $total=0
-          for($x=0;$x -lt $b.Width;$x+=16){ for($y=0;$y -lt $b.Height;$y+=16){ $c=$bmp.GetPixel($x,$y); $total++; if($c.R -lt 12 -and $c.G -lt 12 -and $c.B -lt 12){$dark++} } }
+          for($x=0;$x -lt $b.Width;$x+=16){ for($y=0;$y -lt $b.Height;$y+=16){ $c=$bmp.GetPixel($x,$y); $total++; if($c.R -lt 45 -and $c.G -lt 45 -and $c.B -lt 45){$dark++} } }
           $pct = [math]::Round(100*$dark/$total,1)
           Write-Host "near-black pixels: $pct%"
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
