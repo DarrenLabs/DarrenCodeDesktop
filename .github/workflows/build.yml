@@ -44,6 +44,7 @@ jobs:
           npm install
           npm run gulp -- compile
           npm run gulp -- compile-extensions-build
+          npm run gulp -- esbuild-vscode-min
           npm run gulp -- "vscode-${{ matrix.target }}-min-ci"
       - name: Smoke (Linux launch + version + extensions present)
         if: runner.os == 'Linux'
