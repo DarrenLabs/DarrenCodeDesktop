@@ -1,0 +1,5 @@
+{
+  "sharedFromAndroidRepo": ["styx-router", "styx-harness", "styx-skills", "styx-stack", "superhive", "claude-preset"],
+  "installFromOpenVsx": ["anthropic.claude-code"],
+  "rule": "Desktop packages the same extension folders Android ships. No forked copies. CI copies them in at build time and fails if a folder is missing."
+}

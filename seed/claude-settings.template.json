@@ -1,0 +1,4 @@
+{
+  "env": { "ANTHROPIC_BASE_URL": "http://127.0.0.1:20128" },
+  "_note": "No token in this template. First run syncs the real StyxRouter key locally, same as Android 1.14.6."
+}
