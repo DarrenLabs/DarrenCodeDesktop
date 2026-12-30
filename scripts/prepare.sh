@@ -22,6 +22,9 @@ for e in styx-router styx-harness styx-skills styx-stack superhive; do
 done
 WELCOME="$(ls -d android-src/android/app/src/main/assets/extensions/darrencode.darrencode-welcome-* | head -1)"
 test -n "$WELCOME" && cp -R "$WELCOME" vscode/extensions/darrencode-welcome
+# DarrenCode ships without Copilot; skip its packaging shim instead of failing
+node -e 'const fs=require("fs");let f="vscode/build/lib/copilot.ts";let s=fs.readFileSync(f,"utf8");s=s.replace(/throw new Error\(`\[prepareBuiltInCopilotRipgrepShim\][^`]*`\);/,"return;");fs.writeFileSync(f,s);'
+grep -q 'Copilot SDK directory not found' vscode/build/lib/copilot.ts && { echo "copilot shim patch failed"; exit 1; } || true
 mkdir -p vscode/resources/darrencode-seed
 cp seed/claude-settings.template.json vscode/resources/darrencode-seed/
 echo "Prepared DarrenCode $VERSION on Code-OSS $TAG with 5 Styx extensions"
