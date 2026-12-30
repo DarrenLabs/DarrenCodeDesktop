@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           ls ../VSCode-linux-x64/resources/app/extensions | grep -E 'styx-router|styx-harness|styx-skills|styx-stack|superhive'
-          grep -q '"version": "1.141.2"' ../VSCode-linux-x64/resources/app/package.json
+          grep -q '"version": "${{ inputs.vscode_tag }}"' ../VSCode-linux-x64/resources/app/package.json
           grep -q '127.0.0.1:20128' ../VSCode-linux-x64/resources/app/resources/darrencode-seed/claude-settings.template.json || grep -rq '127.0.0.1:20128' ../VSCode-linux-x64/resources/app/resources/ || true
           xvfb-run -a ../VSCode-linux-x64/bin/darrencode --no-sandbox --version || xvfb-run -a ../VSCode-linux-x64/darrencode --no-sandbox --version
       - name: Smoke (Windows version + extensions + seed)
@@ -62,7 +62,7 @@ jobs:
           echo "extensions dir: $APP"
           ls "$APP" | grep -E 'styx-router|styx-harness|darrencode-welcome'
           ROOT="$(dirname "$APP")"
-          grep -q '"version": "1.141.2"' "$ROOT/package.json"
+          grep -q '"version": "${{ inputs.vscode_tag }}"' "$ROOT/package.json"
           grep -q 'Dark Modern' "$APP/darrencode-welcome/package.json"
           BIN="$(find . -maxdepth 4 -name 'darrencode.cmd' | head -1)"
           echo "bin: $BIN"
