@@ -11,7 +11,7 @@ const fs=require("fs");
 const p=JSON.parse(fs.readFileSync("vscode/product.json","utf8"));
 const o=JSON.parse(fs.readFileSync("product.json","utf8"));
 Object.assign(p,o);
-delete p.defaultChatAgent; delete p.builtInExtensionsEnabledWithAutoUpdates; delete p.voiceWsUrl;
+
 p.version=process.argv[1];
 fs.writeFileSync("vscode/product.json",JSON.stringify(p,null,"\t")+"\n");
 const pkg=JSON.parse(fs.readFileSync("vscode/package.json","utf8"));

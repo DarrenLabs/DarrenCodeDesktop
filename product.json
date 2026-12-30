@@ -10,7 +10,6 @@
     "resourceUrlTemplate": "https://open-vsx.org/vscode/unpkg/{publisher}/{name}/{version}/{path}"
   },
   "enableTelemetry": false,
-  "builtInExtensions": [],
   "version": "0.0.2",
   "darwinBundleIdentifier": "com.darrenlabs.darrencode",
   "linuxDesktopName": "com.darrenlabs.DarrenCode",
