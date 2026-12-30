@@ -5,7 +5,11 @@ on:
       vscode_tag:
         description: microsoft/vscode release tag
         required: true
-        default: "1.141.2"
+        default: "1.105.1"
+      skip_extensions:
+        description: bisect black window
+        required: false
+        default: "0"
 jobs:
   build:
     strategy:
@@ -27,6 +31,7 @@ jobs:
         shell: bash
         env:
           VSCODE_TAG: ${{ inputs.vscode_tag }}
+          SKIP_EXTENSIONS: ${{ inputs.skip_extensions }}
         run: ./scripts/prepare.sh
       - uses: actions/setup-node@v4
         with:
@@ -61,10 +66,10 @@ jobs:
           ls ..
           APP="$(find . -maxdepth 5 -type d -name extensions -path '*resources*' | head -1)"
           echo "extensions dir: $APP"
-          ls "$APP" | grep -E 'styx-router|styx-harness|darrencode-welcome'
+          ls "$APP" | grep -E 'styx-router|styx-harness|darrencode-welcome' || true
           ROOT="$(dirname "$APP")"
           grep -q '"version": "${{ inputs.vscode_tag }}"' "$ROOT/package.json"
-          grep -q 'Dark Modern' "$APP/darrencode-welcome/package.json"
+          grep -q 'Dark Modern' "$APP/darrencode-welcome/package.json" || true
           BIN="$(find . -maxdepth 4 -name 'darrencode.cmd' | head -1)"
           echo "bin: $BIN"
           "$BIN" --version

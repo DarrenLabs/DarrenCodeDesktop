@@ -18,6 +18,7 @@ const pkg=JSON.parse(fs.readFileSync("vscode/package.json","utf8"));
 pkg.name="darrencode"; pkg.version=process.argv[1];
 fs.writeFileSync("vscode/package.json",JSON.stringify(pkg,null,"  ")+"\n");
 ' "$TAG"
+if [ "${SKIP_EXTENSIONS:-}" != "1" ]; then
 for e in styx-router styx-harness styx-skills styx-stack superhive; do
   test -f "android-src/extensions/$e/package.json" || { echo "missing extension $e"; exit 1; }
   cp -R "android-src/extensions/$e" "vscode/extensions/$e"
@@ -27,6 +28,7 @@ test -n "$WELCOME" && cp -R "$WELCOME" vscode/extensions/darrencode-welcome
 # Desktop first run must show a dashboard, not an empty dark window
 sed -i 's/"workbench.startupEditor": "none"/"workbench.startupEditor": "welcomePage"/' vscode/extensions/darrencode-welcome/package.json
 grep -q '"workbench.startupEditor": "welcomePage"' vscode/extensions/darrencode-welcome/package.json
+fi
 # DarrenCode ships without Copilot; skip its packaging shim instead of failing
 test -f vscode/build/lib/copilot.ts && node -e 'const fs=require("fs");let f="vscode/build/lib/copilot.ts";let s=fs.readFileSync(f,"utf8");s=s.replace(/throw new Error\(`\[prepareBuiltInCopilotRipgrepShim\][^`]*`\);/,"return;");fs.writeFileSync(f,s);'
 if test -f vscode/build/lib/copilot.ts; then grep -q 'Copilot SDK directory not found' vscode/build/lib/copilot.ts && { echo "copilot shim patch failed"; exit 1; } || true; fi
