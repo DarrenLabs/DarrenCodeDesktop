@@ -31,6 +31,12 @@ jobs:
       - name: Linux build deps
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev xvfb zip
+      - name: Add signtool to PATH (Windows SDK)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $st = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter signtool.exe | Where-Object FullName -match 'x64' | Select-Object -First 1
+          if ($st) { $st.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append; Write-Host "signtool: $($st.FullName)" } else { Write-Host "signtool not found" }
       - name: Build (unsigned)
         shell: bash
         working-directory: vscode
