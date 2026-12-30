@@ -1,48 +1,51 @@
-# DarrenCode Desktop
+# DarrenCode
 
-Your editor and agents, on every device.
+**Your editor and your agents, on every device.**
 
-DarrenCode Desktop is the Windows, Mac and Linux build of DarrenCode: a Code - OSS based editor with Claude Code routed through StyxRouter, the Styx stack in one native theme, the skills bundle, and tiered backup. The Android build lives in [DarrenCode](https://github.com/DarthSandD/DarrenCode).
+DarrenCode is a code editor with Claude Code and the Styx stack built in. Open a project, pick a model from the providers you already pay for, and start building. No wiring up endpoints, no copying keys between tools, no second app for your agent.
 
-Website: https://darrencode.pages.dev
+[Download DarrenCode](https://darrencode.pages.dev)
 
-## Status
+## Why DarrenCode
 
-Version **0.0.1**, first desktop builds. Unsigned: Windows SmartScreen and Mac Gatekeeper will warn until signing and notarization land. The download page says which build is which, and only real builds get a button.
+Most editors treat AI as a plugin you bolt on later. DarrenCode starts the other way around. The agent sits next to your code, your models route through one local gateway, and the same setup follows you from phone to desktop.
 
-## Downloads
+- **Claude Code, ready on first launch.** It routes through StyxRouter on your own machine. Pick a model and DarrenCode proves it with a real call before saving, so a broken pick never lands in your settings.
+- **Your providers, your keys.** Add the providers you already use in StyxRouter. The picker only shows models you can actually call.
+- **The Styx stack in one place.** StyxRouter for models, StyxHarness for agent sessions, StyxRoom for your team room, skills ready for branding, video, motion and engineering work.
+- **Familiar from minute one.** Dark Modern theme, native panels, your keybindings and extensions from Open VSX.
+- **Backup that respects your secrets.** Settings travel light. Sessions and router data only move passphrase-encrypted.
 
-- Android 1.14.6: https://darrencode.pages.dev
-- Windows / Mac / Linux 0.0.1: GitHub Releases on this repo once the first matrix build is green
+## Download
 
-## What is inside
+| Platform | Get it |
+| --- | --- |
+| Android | [darrencode.pages.dev](https://darrencode.pages.dev) |
+| Windows | [Latest release](https://github.com/DarthSandD/DarrenCodeDesktop/releases) |
+| Mac and Linux | Coming soon |
 
-- Claude Code through StyxRouter at `127.0.0.1:20128`, model picker that proves a real call before saving, only providers you added
-- StyxRouter, StyxHarness, StyxSkills, StyxStack and StyxRoom as built-in extensions, same folders the Android build ships, no forked copies
-- Open VSX extension gallery, telemetry off
-- Claude settings seed with no token in the template, first run syncs the real router key locally
+## Install on Windows
 
-## Build it yourself
+1. Download the Windows build from the latest release.
+2. Unzip it anywhere and run `DarrenCode.exe`.
+3. Windows may show a SmartScreen warning because this early build is unsigned. Choose **More info**, then **Run anyway**.
+4. Open StyxRouter from the activity bar, add a provider, then pick your model. Claude Code is ready when the test call passes.
 
-Prerequisites: Node 24.18.0, Python 3.11, and per platform: Visual Studio 2022 C++ tools on Windows, Xcode command line tools on Mac, `libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev` on Linux.
+## Build from source
+
+You need Node 24.18.0, Python 3.11, and the Visual Studio 2022 C++ build tools on Windows.
 
 ```bash
 VSCODE_TAG=1.141.2 ./scripts/prepare.sh
 cd vscode
 npm install
-npm run gulp -- vscode-win32-x64-min    # Windows
-npm run gulp -- vscode-darwin-arm64-min  # Mac Apple Silicon
-npm run gulp -- vscode-linux-x64-min     # Linux
+npm run gulp -- vscode-win32-x64-min
 ```
 
-`prepare.sh` clones Code - OSS at the pinned tag, merges the DarrenCode product identity over its `product.json` (version from `VERSION`, currently 0.0.1), and copies the five Styx extensions in from the Android repo. CI runs the same steps on all three platforms and smoke-tests the Linux build: version, extensions present, launch under Xvfb.
+## Questions
 
-## Honest limits
-
-- Microsoft Marketplace is restricted to Microsoft products, so extensions come from Open VSX. Some Microsoft extensions (C/C++ debugger, Remote, Copilot) will not run.
-- Unsigned first. Signing costs real money yearly, so it comes after people actually install this.
-- iOS has no native build. A browser session into your own server is the later answer.
+Found a bug or want a feature? [Open an issue](https://github.com/DarthSandD/DarrenCodeDesktop/issues). Tell us what you were doing when it broke. Screenshots help.
 
 ## License
 
-MIT. DarrenCode Desktop is built on [Code - OSS](https://github.com/microsoft/vscode) by Microsoft, MIT licensed. DarrenCode, StyxRouter, StyxHarness, StyxRoom and the Darren Labs marks belong to Darren Labs. This is not a Microsoft product and is not endorsed by Microsoft.
+MIT. DarrenCode is built on [Code - OSS](https://github.com/microsoft/vscode) by Microsoft. It is not a Microsoft product.
