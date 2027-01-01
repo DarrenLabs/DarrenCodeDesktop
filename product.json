@@ -24,5 +24,8 @@
   "serverApplicationName": "darrencode-server",
   "serverDataFolderName": ".darrencode-server",
   "tunnelApplicationName": "darrencode-tunnel",
-  "openToWelcomeMainPage": true
+  "openToWelcomeMainPage": true,
+  "trustedExtensionPublishers": [
+    "anthropic"
+  ]
 }

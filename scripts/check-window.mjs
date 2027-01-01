@@ -11,7 +11,7 @@ const env = { ...process.env, USERPROFILE: tmp, HOME: tmp }; delete env.ELECTRON
 const p = spawn(exe, [`--user-data-dir=${tmp}/data`, `--extensions-dir=${tmp}/ext`, `--remote-debugging-port=${port}`, '--disable-gpu', '--no-sandbox'], { env, stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let why = 'no window opened', text = '';
-const need = ['Styx Router', 'Styx Harness', 'Styx Skills', 'StyxStack', 'Get Started with DarrenCode', 'Open Claude Code'], never = ['Welcome to VS Code', 'Setup VS Code', 'GitHub Copilot', 'Use AI Features', 'Build with Agent'];
+const need = ['Styx Router', 'Styx Harness', 'Styx Skills', 'StyxStack', 'Get Started with DarrenCode', 'Open Claude Code'], never = ['Welcome to VS Code', 'Setup VS Code', 'GitHub Copilot', 'Use AI Features', 'Build with Agent', 'Do you trust the publisher'];
 try {
     for (let i = 0; i < 90 && why; i++) {
         await sleep(1000);
