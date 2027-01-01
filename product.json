@@ -23,5 +23,6 @@
   "sharedDataFolderName": ".darrencode-shared",
   "serverApplicationName": "darrencode-server",
   "serverDataFolderName": ".darrencode-server",
-  "tunnelApplicationName": "darrencode-tunnel"
+  "tunnelApplicationName": "darrencode-tunnel",
+  "openToWelcomeMainPage": true
 }
