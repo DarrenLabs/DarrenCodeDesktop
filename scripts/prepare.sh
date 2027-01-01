@@ -69,6 +69,22 @@ for e in styx-router styx-harness styx-skills styx-stack superhive welcome edito
 done
 cp -R extensions/darrencode-desktop vscode/extensions/darrencode-desktop
 node scripts/desktop-welcome.mjs vscode/extensions/darrencode-welcome
+# Declarative phone extensions (editor-menus) ship without a main entry; the
+# phone packager accepts that, vsce does not once it derives activation
+# events from contributed commands. Give those a no-op entry, and fail here
+# rather than after npm install if any copied manifest is unpackagable.
+node -e '
+const fs=require("fs"),path=require("path");
+for (const d of fs.readdirSync("vscode/extensions").filter(n=>n.startsWith("darrencode-"))) {
+  const dir=path.join("vscode/extensions",d), f=path.join(dir,"package.json");
+  const p=JSON.parse(fs.readFileSync(f,"utf8"));
+  if (!p.main && !p.browser) {
+    fs.writeFileSync(path.join(dir,"extension.js"),"module.exports={activate(){},deactivate(){}};\n");
+    p.main="./extension.js"; fs.writeFileSync(f,JSON.stringify(p,null,2)+"\n");
+    console.log(d+": added no-op main for vsce packaging");
+  }
+  if (!fs.existsSync(path.join(dir,p.main||p.browser))) throw new Error(d+" entry "+(p.main||p.browser)+" is missing");
+}'
 
 # DarrenCode ships without Copilot; skip its packaging shim instead of failing
 if test -f vscode/build/lib/copilot.ts; then
