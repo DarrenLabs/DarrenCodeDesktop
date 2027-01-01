@@ -38,5 +38,5 @@ try {
 } finally {
     try { process.platform === 'win32' ? execFileSync('taskkill', ['/PID', String(p.pid), '/T', '/F'], { stdio: 'ignore' }) : p.kill(); } catch { /* closed */ }
 }
-if (why) { console.error('FAIL ' + why); process.exit(1); }
+if (why) { console.error('FAIL ' + why); console.error('window text: ' + text.slice(0, 2000)); process.exit(1); }
 console.log('ok: workbench drawn, Styx panels present, DarrenCode walkthrough open'); process.exit(0);
