@@ -1,0 +1,34 @@
+{
+  "name": "darrencode-desktop",
+  "displayName": "DarrenCode Desktop",
+  "description": "Does on a PC what the phone app's own server does: starts StyxRouter and fetches Claude Code on first run.",
+  "version": "1.0.0",
+  "publisher": "darrencode",
+  "license": "MIT",
+  "engines": { "vscode": "^1.96.0" },
+  "categories": ["Other"],
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "DarrenCode Desktop",
+      "properties": {
+        "darrencode.desktop.startRouter": {
+          "type": "boolean",
+          "default": true,
+          "description": "Install StyxRouter if it is missing and start it when nothing is answering on 127.0.0.1:20128."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "chat.titleBar.signIn.enabled": false,
+      "chat.titleBar.openInAgentsWindow.enabled": false,
+      "workbench.sash.size": 4
+    },
+    "commands": [
+      { "command": "darrencode.desktop.startRouter", "title": "Start StyxRouter", "category": "DarrenCode" },
+      { "command": "darrencode.desktop.showLog", "title": "Show Desktop Log", "category": "DarrenCode" }
+    ]
+  }
+}

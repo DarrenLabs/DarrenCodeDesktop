@@ -3,16 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       vscode_tag:
-        description: microsoft/vscode release tag
+        description: microsoft/vscode release tag (must match the phone app's VSCODE_VERSION)
         required: true
-        default: "1.105.1"
-      skip_product:
-        required: false
-        default: "0"
-      skip_extensions:
-        description: bisect black window
-        required: false
-        default: "0"
+        default: "1.141.2"
 jobs:
   build:
     strategy:
@@ -24,6 +17,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Read release version
+        shell: bash
+        run: echo "VERSION=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -34,15 +30,10 @@ jobs:
         shell: bash
         env:
           VSCODE_TAG: ${{ inputs.vscode_tag }}
-          SKIP_EXTENSIONS: ${{ inputs.skip_extensions }}
-          SKIP_PRODUCT: ${{ inputs.skip_product }}
         run: ./scripts/prepare.sh
       - uses: actions/setup-node@v4
         with:
           node-version-file: vscode/.nvmrc
-      - name: Linux build deps
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev xvfb zip
       - name: Add signtool to PATH (Windows SDK)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -55,67 +46,51 @@ jobs:
         run: |
           npm install
           npm run gulp -- "vscode-${{ matrix.target }}-min"
-      - name: Smoke (Linux launch + version + extensions present)
-        if: runner.os == 'Linux'
+      - name: Finalize packaged app (skill hashes + bundled npm)
+        if: runner.os == 'Windows'
         shell: bash
-        run: |
-          ls ../VSCode-linux-x64/resources/app/extensions | grep -E 'styx-router|styx-harness|styx-skills|styx-stack|superhive'
-          grep -q '"version": "${{ inputs.vscode_tag }}"' ../VSCode-linux-x64/resources/app/package.json
-          grep -q '127.0.0.1:20128' ../VSCode-linux-x64/resources/app/resources/darrencode-seed/claude-settings.template.json || grep -rq '127.0.0.1:20128' ../VSCode-linux-x64/resources/app/resources/ || true
-          xvfb-run -a ../VSCode-linux-x64/bin/darrencode --no-sandbox --version || xvfb-run -a ../VSCode-linux-x64/darrencode --no-sandbox --version
-      - name: Smoke (Windows version + extensions + seed)
+        run: node scripts/finalize-app.mjs VSCode-win32-x64 android-src
+      - name: Smoke (Windows version + extensions)
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          ls ..
-          APP="$(find . -maxdepth 5 -type d -name extensions -path '*resources*' | head -1)"
-          echo "extensions dir: $APP"
-          ls "$APP" | grep -E 'styx-router|styx-harness|darrencode-welcome' || true
-          ROOT="$(dirname "$APP")"
+          ls VSCode-win32-x64
+          ROOT="$(find VSCode-win32-x64 -maxdepth 3 -type d -path '*resources/app' | head -1)"
+          echo "app root: $ROOT"
+          ls "$ROOT/extensions"
+          for e in darrencode-styx-router darrencode-styx-harness darrencode-styx-skills darrencode-styx-stack darrencode-superhive darrencode-welcome darrencode-editor-menus darrencode-desktop; do
+            test -f "$ROOT/extensions/$e/package.json" || { echo "missing packaged extension $e"; exit 1; }
+          done
           grep -q '"version": "${{ inputs.vscode_tag }}"' "$ROOT/package.json"
-          grep -q 'Dark Modern' "$APP/darrencode-welcome/package.json" || true
-          BIN="$(find . -maxdepth 4 -name '*.cmd' | head -1)"
-          echo "bin: $BIN"
-          "$BIN" --version
-      - name: GUI launch screenshot (must not be black window)
+          grep -q '"defaultChatAgent"' "$ROOT/product.json"
+          grep -q '"openToWelcomeMainPage": true' "$ROOT/product.json"
+          test -f "$ROOT/darrencode/npm/bin/npm-cli.js" || { echo "bundled npm missing"; exit 1; }
+          ls VSCode-win32-x64/bin
+          ./VSCode-win32-x64/bin/darrencode.cmd --version
+      - name: GUI window check (dashboard must be drawn, not a black window)
         if: runner.os == 'Windows'
-        shell: pwsh
+        shell: bash
         run: |
-          $app = Get-ChildItem .. -Directory -Filter "VSCode-win32-x64" | Select-Object -First 1
-          if (-not $app) { $app = Get-ChildItem . -Directory -Filter "VSCode-win32-x64" | Select-Object -First 1 }
-          $exe = Join-Path $app.FullName "DarrenCode.exe"
-          if (-not (Test-Path $exe)) { $exe = (Get-ChildItem $app.FullName -Filter *.exe | Select-Object -First 1).FullName }
-          Write-Host "launching $exe"
-          $p = Start-Process $exe -ArgumentList "--disable-gpu","--no-sandbox","--user-data-dir=$env:RUNNER_TEMP\dc-user" -PassThru
-          Start-Sleep -Seconds 45
-          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $bmp = New-Object System.Drawing.Bitmap $b.Width,$b.Height
-          $g = [System.Drawing.Graphics]::FromImage($bmp)
-          $g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size)
-          New-Item -ItemType Directory -Force dist | Out-Null
-          $bmp.Save("$PWD\dist\gui-launch.png")
-          $dark=0; $total=0
-          for($x=0;$x -lt $b.Width;$x+=16){ for($y=0;$y -lt $b.Height;$y+=16){ $c=$bmp.GetPixel($x,$y); $total++; if($c.R -lt 45 -and $c.G -lt 45 -and $c.B -lt 45){$dark++} } }
-          $pct = [math]::Round(100*$dark/$total,1)
-          Write-Host "near-black pixels: $pct%"
-          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-          if ($pct -gt 85) { throw "GUI launch is a black window ($pct% near-black)" }
+          mkdir -p dist
+          node scripts/check-window.mjs VSCode-win32-x64/DarrenCode.exe dist/gui-launch.png
       - name: Package Windows zip + Inno Setup installer
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $app = Get-ChildItem .. -Directory -Filter "VSCode-win32-x64" | Select-Object -First 1
-          if (-not $app) { $app = Get-ChildItem . -Directory -Filter "VSCode-win32-x64" | Select-Object -First 1 }
-          if (-not $app) { throw "VSCode-win32-x64 output not found" }
+          $app = Get-Item "VSCode-win32-x64"
           New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path $app.FullName -DestinationPath "dist\DarrenCode-0.0.2-windows-x64.zip" -Force
-          .\scripts\build-installer.ps1 -SourceDir $app.FullName -Version "0.0.2" -OutputDir dist
+          Compress-Archive -Path $app.FullName -DestinationPath "dist\DarrenCode-$env:VERSION-windows-x64.zip" -Force
+          .\scripts\build-installer.ps1 -SourceDir $app.FullName -Version "$env:VERSION" -OutputDir dist
+          Get-ChildItem dist | ForEach-Object { Write-Host "$($_.Name) $($_.Length) bytes" }
+          Get-ChildItem dist -Include *.exe,*.zip | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Out-File -Encoding ascii dist\SHA256SUMS.txt
+          Get-Content dist\SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: DarrenCode-0.0.2-${{ matrix.target }}-unsigned
+          name: DarrenCode-${{ env.VERSION }}-${{ matrix.target }}-unsigned
           path: |
             dist/*.exe
             dist/*.zip
             dist/*.png
-          if-no-files-found: error
+            dist/SHA256SUMS.txt
+          if-no-files-found: warn

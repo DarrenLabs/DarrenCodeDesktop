@@ -19,9 +19,10 @@
   "win32RegValueName": "DarrenCode",
   "win32AppUserModelId": "DarrenLabs.DarrenCode",
   "win32ShellNameShort": "D&arrenCode",
-  "reportIssueUrl": "https://github.com/DarthSandD/DarrenCodeDesktop/issues/new",
+  "reportIssueUrl": "https://github.com/DarrenLabs/DarrenCodeDesktop/issues/new",
   "sharedDataFolderName": ".darrencode-shared",
   "serverApplicationName": "darrencode-server",
   "serverDataFolderName": ".darrencode-server",
-  "tunnelApplicationName": "darrencode-tunnel"
+  "tunnelApplicationName": "darrencode-tunnel",
+  "openToWelcomeMainPage": true
 }

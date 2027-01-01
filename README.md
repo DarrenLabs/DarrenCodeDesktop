@@ -21,7 +21,7 @@ Most editors treat AI as a plugin you bolt on later. DarrenCode starts the other
 | Platform | Get it |
 | --- | --- |
 | Android | [darrencode.pages.dev](https://darrencode.pages.dev) |
-| Windows | [Latest release](https://github.com/DarthSandD/DarrenCodeDesktop/releases) |
+| Windows | [Latest release](https://github.com/DarrenLabs/DarrenCodeDesktop/releases) |
 | Mac and Linux | Coming soon |
 
 ## Install on Windows
@@ -43,7 +43,7 @@ npm run gulp -- vscode-win32-x64-min
 
 ## Questions
 
-Found a bug or want a feature? [Open an issue](https://github.com/DarthSandD/DarrenCodeDesktop/issues). Tell us what you were doing when it broke. Screenshots help.
+Found a bug or want a feature? [Open an issue](https://github.com/DarrenLabs/DarrenCodeDesktop/issues). Tell us what you were doing when it broke. Screenshots help.
 
 ## License
 

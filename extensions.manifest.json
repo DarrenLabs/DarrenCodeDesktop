@@ -1,5 +1,18 @@
 {
-  "sharedFromAndroidRepo": ["styx-router", "styx-harness", "styx-skills", "styx-stack", "superhive", "claude-preset"],
-  "installFromOpenVsx": ["anthropic.claude-code"],
-  "rule": "Desktop packages the same extension folders Android ships. No forked copies. CI copies them in at build time and fails if a folder is missing."
+  "sharedFromAndroidRepo": [
+    "styx-router",
+    "styx-harness",
+    "styx-skills",
+    "styx-stack",
+    "superhive",
+    "welcome",
+    "editor-menus"
+  ],
+  "desktopOnly": [
+    "darrencode-desktop"
+  ],
+  "installFromOpenVsxOnFirstRun": [
+    "anthropic.claude-code"
+  ],
+  "rule": "Desktop packages the same extension folders the phone app ships (android/app/src/main/assets/extensions). No forked copies. prepare.sh copies them in at build time and fails if one is missing."
 }
